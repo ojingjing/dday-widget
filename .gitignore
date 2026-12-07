@@ -1,0 +1,13 @@
+﻿bin/
+obj/
+publish/
+.vs/
+*.user
+*_wpftmp.csproj
+# 개인 키와 개인 데이터는 올리지 않는다.
+gemini.json
+dday.json
+interests.json
+watch.json
+position.txt
+settings.json
