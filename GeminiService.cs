@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -171,43 +171,30 @@ public static class GeminiService
     private const string FishSchemaJson = """
     {
       "type": "object",
-      "description": "이 일정을 상징하는 어항 속 물고기",
+      "description": "이 일정을 상징하는 어항 속 관상어",
       "properties": {
         "name": { "type": "string", "description": "일정의 분위기에 어울리는 물고기 이름. 한국어 2~8자" },
-        "note": { "type": "string", "description": "이 물고기가 왜 이런 모습인지 한국어 한 문장" },
-        "body": { "type": "string", "description": "몸 색. #RRGGBB 형식" },
+        "note": { "type": "string", "description": "이 종류와 색을 고른 이유를 한국어 한 문장으로" },
+        "species": { "type": "string", "enum": ["tetra", "betta", "goldfish", "angel", "guppy", "clown"], "description": "물고기 종류" },
+        "pattern": { "type": "string", "enum": ["none", "stripe", "spots", "line", "band"], "description": "몸의 무늬" },
+        "body": { "type": "string", "description": "등과 몸 색. #RRGGBB 형식" },
         "belly": { "type": "string", "description": "배 색. 몸 색보다 밝게. #RRGGBB 형식" },
-        "fin": { "type": "string", "description": "지느러미 색. #RRGGBB 형식" },
-        "stripe": { "type": "boolean", "description": "줄무늬를 넣을지 여부" },
-        "rows": { "type": "array", "items": { "type": "string" }, "description": "도트 그림. 줄마다 글자 하나가 한 칸. '.'은 투명. 모든 줄의 길이가 같아야 함" },
-        "palette": {
-          "type": "array",
-          "description": "rows에 쓴 글자(투명 '.' 제외) 하나하나의 색",
-          "items": {
-            "type": "object",
-            "properties": {
-              "key": { "type": "string", "description": "글자 한 개. 예: a" },
-              "color": { "type": "string", "description": "#RRGGBB 형식" }
-            },
-            "required": ["key", "color"]
-          }
-        }
+        "fin": { "type": "string", "description": "지느러미와 무늬의 포인트 색. #RRGGBB 형식" }
       },
-      "required": ["name", "note", "body", "belly", "fin", "stripe", "rows", "palette"]
+      "required": ["name", "note", "species", "pattern", "body", "belly", "fin"]
     }
     """;
 
     private const string FishPromptRule =
-        "- fish는 이 일정의 제목과 주제를 보고 떠올린 '특별한 모양의 물고기'를 도트 그림으로 그린 것입니다. " +
-        "일정이 무엇이든(기념일, 시험, 공모전, 여행, 약속, 생일 등) 그 제목이 가리키는 대상·소재·분위기를 물고기의 모습에 담아 의미가 한눈에 보이게 합니다. " +
-        "아래는 이해를 돕는 예시일 뿐이니 그대로 따라 하지 말고, 이 일정만의 새로운 모습을 떠올립니다: " +
-        "크리스마스는 산타 모자 물고기나 장식이 달린 트리 물고기, 시험은 학사모 물고기, 해커톤은 안경과 번개 무늬 물고기.\n" +
-        "- 제목에서 소재가 뚜렷하지 않으면 그 일정의 분위기에 맞는 색과 무늬로 그립니다.\n" +
-        "- 그림 규칙: rows는 가로 18~24칸, 세로 10~14칸. 머리가 오른쪽, 꼬리가 왼쪽을 향합니다. 물고기답게 몸통과 꼬리지느러미가 있어야 하고, " +
-        "눈은 어두운 색 한 칸입니다. 소품(모자, 장식, 안경 등)은 몸에 붙여 하나의 덩어리로 그립니다. 색은 5~8가지, 글자는 영문 소문자만 쓰고 '.'은 투명입니다.\n" +
-        "- 형식 예시(일부러 단순한 14×8 그림이니, 실제로는 더 정교하고 일정에 맞게 그립니다. a=꼬리·지느러미 b=몸 d=배 k=눈):\n" +
-        "......aa......, ....aaaaaa...., a..bbbbbbbbbb., aa.bbbbbbbbkb., aaabbbbbbbbbbb, aa.ddddddddbb., a..dddddddddd., ......dd......\n" +
-        "- body, belly, fin, stripe도 함께 적습니다. 그림을 쓸 수 없을 때 대신 쓰는 기본 물고기의 색입니다.\n";
+        "- fish는 이 일정의 제목과 주제를 상징하는 관상어 한 마리입니다. 일정이 무엇이든(기념일, 시험, 공모전, 여행, 약속, 생일 등) " +
+        "제목이 가리키는 소재·계절·감정을 종류와 색으로 표현합니다.\n" +
+        "- species 고르는 기준: tetra는 작고 날렵해 빠르고 집중하는 일정(시험, 마감), betta는 화려하고 우아해 행사·시상식·공연, " +
+        "goldfish는 복과 축하(기념일, 명절, 합격), angel은 차분하고 품위 있는 일정(여행, 전시, 문화), " +
+        "guppy는 가볍고 발랄한 모임·약속, clown은 따뜻하고 친근한 가족·친구 일정.\n" +
+        "- pattern은 none, stripe(세로 줄무늬), spots(점), line(옆으로 흐르는 빛나는 줄), band(넓은 띠) 중에서 어울리는 것을 고릅니다. 무늬가 필요 없으면 none입니다.\n" +
+        "- 색은 채도를 낮춘 자연스럽고 세련된 색으로 고릅니다. 원색이나 형광색은 피하고, body, belly, fin은 서로 어울리는 한 계열로 하되 " +
+        "fin에만 작은 포인트 색을 줄 수 있습니다. 제목의 분위기를 색으로 드러냅니다. 예를 들어 겨울 기념일은 차분한 붉은색과 깊은 초록, 시험은 서늘한 청색 계열입니다. " +
+        "이 예는 이해를 돕기 위한 것이니 그대로 따라 하지 말고 일정마다 다르게 정합니다.\n";
 
     // 2단계: 페이지 글자를 Gemini에 보내고, 돌아온 답을 일정 하나로 만든다.
     public static async Task<Schedule> Extract(string url, string pageText)
@@ -462,48 +449,29 @@ public static class GeminiService
         return schedule;
     }
 
-    // AI가 준 물고기 정보를 FishInfo로 바꾼다. 색 글자가 올바르지 않으면 그 부분은 무작위 물고기의 색을 쓴다.
+    // AI가 준 물고기 정보를 FishInfo로 바꾼다. 종류·무늬·색이 약속한 값이 아니면 그 부분만 무작위 물고기의 값을 쓴다.
     private static FishInfo ToFish(JsonElement element)
     {
         FishInfo fallback = FishInfo.CreateRandom();
+        string species = GetText(element, "species");
+        string pattern = GetText(element, "pattern");
         string body = GetText(element, "body");
         string belly = GetText(element, "belly");
         string fin = GetText(element, "fin");
         bool colorsOk = FishInfo.IsHex(body) && FishInfo.IsHex(belly) && FishInfo.IsHex(fin);
 
-        FishInfo result = new FishInfo
+        return new FishInfo
         {
             Name = GetText(element, "name"),
             Note = GetText(element, "note"),
+            Species = FishInfo.SpeciesKeys.Contains(species) ? species : fallback.Species,
+            Pattern = FishInfo.PatternKeys.Contains(pattern) ? pattern : fallback.Pattern,
             Body = colorsOk ? body : fallback.Body,
             Belly = colorsOk ? belly : fallback.Belly,
             Fin = colorsOk ? fin : fallback.Fin,
-            Stripe = element.ValueKind == JsonValueKind.Object
-                && element.TryGetProperty("stripe", out JsonElement stripe)
-                && stripe.ValueKind == JsonValueKind.True,
-            SpriteTriedOn = DateTime.Today,
+            AiTriedOn = DateTime.Today,
         };
-
-        // 도트 그림: 글자 줄들과 색 목록을 받아 검사한다. 쓸 수 없는 그림이면 비워 두어 기본 물고기를 쓰게 한다.
-        result.SpriteRows = GetList(element, "rows");
-        if (element.ValueKind == JsonValueKind.Object
-            && element.TryGetProperty("palette", out JsonElement palette) && palette.ValueKind == JsonValueKind.Array)
-        {
-            foreach (JsonElement entry in palette.EnumerateArray())
-            {
-                string key = GetText(entry, "key");
-                string color = GetText(entry, "color");
-                if (key.Length == 1 && FishInfo.IsHex(color)) result.SpritePalette[key] = color;
-            }
-        }
-        if (result.BuildSprite() == null)
-        {
-            result.SpriteRows = new List<string>();
-            result.SpritePalette = new Dictionary<string, string>();
-        }
-        return result;
     }
-
     // 직접 입력한 일정처럼 이미 있는 일정의 물고기만 AI에게 새로 부탁한다.
     public static async Task<FishInfo> MakeFish(Schedule schedule)
     {

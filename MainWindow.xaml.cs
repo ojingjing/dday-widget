@@ -51,7 +51,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-
+        Shell.PreviewMouseLeftButtonDown += Shell_PreviewMouseDown;
+        Shell.PreviewMouseMove += Shell_PreviewMouseMove;
+        Shell.PreviewMouseLeftButtonUp += Shell_PreviewMouseUp;
         // 지난번 위치와 크기를 되살린다. (예전 파일에는 위치만 있을 수 있다)
         if (File.Exists(positionFile))
         {
@@ -62,6 +64,22 @@ public partial class MainWindow : Window
             {
                 Width = Math.Max(MinWidth, double.Parse(parts[2]));
                 Height = Math.Max(MinHeight, double.Parse(parts[3]));
+            }
+
+            // 저장된 위치가 지금 연결된 모니터들 밖이면(모니터를 뗐거나 해상도가 바뀐 경우) 위젯이 화면에 안 보인다.
+            // 그럴 때는 기본 모니터의 오른쪽 위로 옮긴다.
+            double screenLeft = SystemParameters.VirtualScreenLeft;
+            double screenTop = SystemParameters.VirtualScreenTop;
+            double screenRight = screenLeft + SystemParameters.VirtualScreenWidth;
+            double screenBottom = screenTop + SystemParameters.VirtualScreenHeight;
+            bool onScreen = Left + 120 < screenRight && Left + Width - 120 > screenLeft
+                         && Top + 60 < screenBottom && Top > screenTop - 20;
+            if (!onScreen)
+            {
+                Rect work = SystemParameters.WorkArea;
+                Left = Math.Max(work.Left, work.Right - Width - 40);
+                Top = work.Top + 40;
+                SavePlacement();
             }
         }
 
@@ -167,6 +185,45 @@ public partial class MainWindow : Window
         }
     }
 
+    // ===== 빈 곳을 잡고 끌면 위젯이 움직인다 =====
+    // 버튼·입력칸처럼 직접 눌러 쓰는 곳에서는 시작하지 않고, 조금 끌었을 때부터 움직인다. 그래서 클릭은 그대로 된다.
+    private Point dragStart;
+    private bool dragArmed;
+
+    private static bool IsInteractive(DependencyObject? node)
+    {
+        while (node != null)
+        {
+            if (node is System.Windows.Controls.Primitives.ButtonBase || node is System.Windows.Controls.Primitives.TextBoxBase
+                || node is System.Windows.Controls.Primitives.Thumb || node is System.Windows.Controls.Primitives.ScrollBar
+                || node is DatePicker || node is ComboBox || node is MenuItem || node is ContextMenu) return true;
+            DependencyObject? next = node is System.Windows.Media.Visual || node is System.Windows.Media.Media3D.Visual3D ? System.Windows.Media.VisualTreeHelper.GetParent(node) : null;
+            node = next ?? LogicalTreeHelper.GetParent(node);
+        }
+        return false;
+    }
+
+    private void Shell_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        dragArmed = e.ChangedButton == MouseButton.Left && !IsInteractive(e.OriginalSource as DependencyObject);
+        dragStart = e.GetPosition(this);
+    }
+
+    private void Shell_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!dragArmed || e.LeftButton != MouseButtonState.Pressed) return;
+        Point p = e.GetPosition(this);
+        if (Math.Abs(p.X - dragStart.X) < SystemParameters.MinimumHorizontalDragDistance
+            && Math.Abs(p.Y - dragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        dragArmed = false;
+        DragMove();
+        SavePlacement();
+    }
+
+    private void Shell_PreviewMouseUp(object sender, MouseButtonEventArgs e)
+    {
+        dragArmed = false;
+    }
     // 위젯의 위치와 크기를 파일에 적어 둔다.
     private void SavePlacement()
     {
@@ -244,6 +301,7 @@ public partial class MainWindow : Window
         BackButton.Visibility = Show(view == View.Detail);
         AddFab.Visibility = Show(view == View.List);   // 동그란 추가 버튼은 일정 목록에서만 보인다
         UpdateTank();
+        Tank.Opacity = (view == View.List || view == View.Archive) ? 0.6 : 0.22;   // 글을 읽는 화면에서는 어항을 흐리게
 
         // 주소로 채우는 칸은 새 일정을 처음 적을 때만 보인다. (수정 중이거나 AI가 이미 채운 뒤에는 숨긴다)
         UrlSection.Visibility = Show(editTarget == null && editDraft == null);
@@ -257,7 +315,7 @@ public partial class MainWindow : Window
     }
 
     // 왼쪽 패널의 아이콘을 눌렀을 때: 오른쪽 화면을 바꾼다. 새 창은 뜨지 않는다.
-    private void Tab_Click(object sender, RoutedEventArgs e)
+private void Tab_Click(object sender, RoutedEventArgs e)
     {
         // 상세 화면에서 적던 내용이 있으면 저장하고 닫는다.
         SaveDetail();
@@ -470,6 +528,12 @@ public partial class MainWindow : Window
         }
     }
 
+    // AI가 아직 고른 적 없는 물고기인지. (무작위로 만든 물고기는 이름이 비어 있다. 실패한 일정은 하루 뒤에 다시 시도한다.)
+    private static bool NeedsAiFish(FishInfo fish)
+    {
+        return fish.AiTriedOn == DateTime.MinValue || (fish.Name == "" && fish.AiTriedOn < DateTime.Today);
+    }
+
     // 아직 AI가 그린 물고기가 없는 일정에 물고기를 그려 준다. 켤 때와 한 시간마다 부르고, 한 번에 최대 3마리만 그린다.
     // (무료 사용 한도를 아끼려고 천천히 채운다. 실패한 일정은 그날은 다시 시도하지 않는다.)
     // 설정 탭의 어항 켜기/끄기. 끄면 어항을 숨기고(그리기도 멈춘다), AI에게 물고기도 부탁하지 않는다.
@@ -501,7 +565,7 @@ public partial class MainWindow : Window
         }
 
         List<Schedule> todo = schedules
-            .Where(s => s.EnsureFish().SpriteRows.Count == 0 && s.EnsureFish().SpriteTriedOn < DateTime.Today)
+            .Where(s => NeedsAiFish(s.EnsureFish()))
             .Take(3)
             .ToList();
         if (todo.Count == 0) return;
@@ -519,7 +583,7 @@ public partial class MainWindow : Window
                 catch (Exception)
                 {
                     // 실패하면 오늘은 여기서 멈춘다. (한도 초과일 가능성이 높다)
-                    s.EnsureFish().SpriteTriedOn = DateTime.Today;
+                    s.EnsureFish().AiTriedOn = DateTime.Today;
                     break;
                 }
             }
@@ -869,11 +933,11 @@ public partial class MainWindow : Window
         WatchStatus.Visibility = text == "" ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    // 왼쪽 패널의 빨간 점과 "아직 없습니다" 안내를 지금 상태에 맞춘다.
+    // 왼쪽 패널의 빨간 점과 "지켜보는 중" 머리글을 지금 상태에 맞춘다.
     private void UpdateWatchSummary()
     {
         WatchBadge.Visibility = Show(watchItems.Any(item => item.HasNews));
-        WatchEmptyText.Visibility = Show(watchItems.Count == 0);
+        WatchHeader.Visibility = Show(watchItems.Count > 0);
     }
 
     // 입력한 글자를 지켜보기 항목으로 등록한다. 점(.)이 있고 띄어쓰기가 없으면 주소, 아니면 키워드로 본다.

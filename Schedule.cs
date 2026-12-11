@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Text.Json.Serialization;
 
 namespace DDayWidget;
@@ -36,100 +36,30 @@ public class TodoItem
     public bool Done { get; set; }
 }
 
-// 일정마다 하나씩 어항에서 헤엄치는 물고기의 생김새. AI가 일정 내용을 보고 정하고, 일정과 함께 저장된다.
+// 일정마다 하나씩 어항에서 헤엄치는 물고기의 생김새. AI가 일정 제목을 보고 종류와 색을 고르고, 일정과 함께 저장된다.
 public class FishInfo
 {
-    public string Name { get; set; } = "";        // AI가 지은 이름. 예: "네온 푸른 번개"
-    public string Note { get; set; } = "";        // 한 줄 설명
-    public string Body { get; set; } = "#FF8022"; // 몸 색 (#RRGGBB)
-    public string Belly { get; set; } = "#FFAA50"; // 배 색
-    public string Fin { get; set; } = "#D65210";  // 지느러미 색
-    public bool Stripe { get; set; }              // 줄무늬 유무
+    public string Name { get; set; } = "";         // AI가 지은 이름. 예: "초겨울 붉은 베타"
+    public string Note { get; set; } = "";         // 한 줄 설명
 
-    // AI가 제목을 보고 그린 도트 그림. 머리가 오른쪽을 보는 그림이고, 줄마다 글자 하나가 한 칸이다.
-    // '.'은 투명, 나머지 글자는 SpritePalette에서 색을 찾는다. 비어 있으면 위의 색으로 그리는 기본 물고기를 쓴다.
-    public List<string> SpriteRows { get; set; } = new List<string>();
-    public Dictionary<string, string> SpritePalette { get; set; } = new Dictionary<string, string>();
+    // 물고기 종류. SpeciesKeys 중 하나. 비어 있으면 AI가 아직 고르지 않은 것이라, 어항이 제목으로 임시 종류를 정한다.
+    public string Species { get; set; } = "";
+    // 몸의 무늬. PatternKeys 중 하나.
+    public string Pattern { get; set; } = "none";
 
-    // 그림을 AI에게 부탁해 본 날. 실패한 일정을 매일 다시 조르지 않으려고 적어 둔다.
-    public DateTime SpriteTriedOn { get; set; } = DateTime.MinValue;
+    public string Body { get; set; } = "#7E93AD";  // 몸(등) 색 (#RRGGBB)
+    public string Belly { get; set; } = "#D5DCE6"; // 배 색
+    public string Fin { get; set; } = "#A9B8C9";   // 지느러미·무늬 색
+
+    // 물고기를 AI에게 부탁해 본 날. 실패한 일정을 매일 다시 조르지 않으려고 적어 둔다.
+    public DateTime AiTriedOn { get; set; } = DateTime.MinValue;
+
+    // tetra 네온테트라 / betta 베타 / goldfish 금붕어 / angel 엔젤피시 / guppy 구피 / clown 클라운피시
+    public static readonly string[] SpeciesKeys = { "tetra", "betta", "goldfish", "angel", "guppy", "clown" };
+    // none 무늬 없음 / stripe 세로 줄무늬 / spots 점 / line 옆줄(네온) / band 넓은 띠
+    public static readonly string[] PatternKeys = { "none", "stripe", "spots", "line", "band" };
 
     private static readonly Random random = new Random();
-
-    // 칸 하나하나의 색을 담은 완성된 그림. 칸 값은 0xAARRGGBB, 투명한 칸은 0.
-    public class SpriteData
-    {
-        public int Width, Height;
-        public int[] Pixels = new int[0];
-    }
-
-    // 저장된 글자 그림을 색 칸으로 바꾸고, 물고기답게 쓸 만한지 검사한다. 쓸 수 없으면 null.
-    public SpriteData? BuildSprite()
-    {
-        if (SpriteRows.Count < 8 || SpriteRows.Count > 24) return null;
-
-        int width = SpriteRows.Max(r => r.Length);
-        if (width < 10 || width > 32) return null;
-
-        int[] pixels = new int[width * SpriteRows.Count];
-        int filled = 0;
-        for (int y = 0; y < SpriteRows.Count; y++)
-        {
-            string row = SpriteRows[y];
-            for (int x = 0; x < row.Length; x++)
-            {
-                string key = row[x].ToString();
-                if (key == "." || key == " ") continue;
-                if (!SpritePalette.TryGetValue(key, out string? hex) || !IsHex(hex)) continue;
-
-                int r = Convert.ToInt32(hex.Substring(1, 2), 16);
-                int g = Convert.ToInt32(hex.Substring(3, 2), 16);
-                int b = Convert.ToInt32(hex.Substring(5, 2), 16);
-                pixels[y * width + x] = (255 << 24) | (r << 16) | (g << 8) | b;
-                filled++;
-            }
-        }
-
-        // 칸의 20%~85%가 차 있어야 한다. 너무 비었거나 네모 덩어리면 물고기가 아니다.
-        double ratio = filled / (double)pixels.Length;
-        if (ratio < 0.2 || ratio > 0.85) return null;
-
-        // 가장 큰 한 덩어리가 대부분이어야 한다. (흩어진 점들은 물고기가 아니다)
-        if (LargestPiece(pixels, width, SpriteRows.Count) < filled * 0.8) return null;
-
-        return new SpriteData { Width = width, Height = SpriteRows.Count, Pixels = pixels };
-    }
-
-    // 상하좌우로 이어진 칸 덩어리 중 가장 큰 것의 칸 수
-    private static int LargestPiece(int[] pixels, int width, int height)
-    {
-        bool[] seen = new bool[pixels.Length];
-        int best = 0;
-        for (int start = 0; start < pixels.Length; start++)
-        {
-            if (pixels[start] == 0 || seen[start]) continue;
-
-            int count = 0;
-            Stack<int> todo = new Stack<int>();
-            todo.Push(start);
-            seen[start] = true;
-            while (todo.Count > 0)
-            {
-                int i = todo.Pop();
-                count++;
-                int x = i % width, y = i / width;
-                int[] next = { x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, y > 0 ? i - width : -1, y < height - 1 ? i + width : -1 };
-                foreach (int n in next)
-                {
-                    if (n < 0 || pixels[n] == 0 || seen[n]) continue;
-                    seen[n] = true;
-                    todo.Push(n);
-                }
-            }
-            best = Math.Max(best, count);
-        }
-        return best;
-    }
 
     // 색 글자가 "#RRGGBB" 모양인지 확인한다. AI가 이상한 값을 주어도 걸러 내기 위함.
     public static bool IsHex(string text)
@@ -142,25 +72,26 @@ public class FishInfo
         return true;
     }
 
-    // AI를 쓸 수 없을 때 대신 쓰는 무작위 물고기
+    // AI를 쓸 수 없을 때 대신 쓰는 무작위 물고기. 채도를 낮춘 차분한 색만 쓴다.
     public static FishInfo CreateRandom()
     {
         string[][] palettes =
         {
-            new[] { "#FF8022", "#FFAA50", "#D65210" },
-            new[] { "#245CDC", "#468CF0", "#FFD628" },
-            new[] { "#FFD620", "#FFEC6E", "#F0B400" },
-            new[] { "#AACEE4", "#DEF0FA", "#78A0BE" },
-            new[] { "#E8548C", "#F6A0C0", "#B02E62" },
-            new[] { "#38B58A", "#8BE0BE", "#1E7C5C" },
+            new[] { "#5E7FA6", "#D4DEEA", "#9DB6D3" },   // 은은한 청색
+            new[] { "#B6704F", "#EBD5C2", "#D49A76" },   // 테라코타
+            new[] { "#7C8F62", "#DDE3CB", "#A9B98C" },   // 올리브
+            new[] { "#B67A8C", "#F0D9E0", "#D9A2B3" },   // 더스티 로즈
+            new[] { "#4F8F94", "#CFE5E6", "#86BDC1" },   // 청록
+            new[] { "#C09A55", "#F1E4C6", "#DDBB78" },   // 호박색
         };
         string[] palette = palettes[random.Next(palettes.Length)];
         return new FishInfo
         {
+            Species = SpeciesKeys[random.Next(SpeciesKeys.Length)],
+            Pattern = PatternKeys[random.Next(PatternKeys.Length)],
             Body = palette[0],
             Belly = palette[1],
             Fin = palette[2],
-            Stripe = random.Next(3) == 0,
         };
     }
 }

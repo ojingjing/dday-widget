@@ -5,59 +5,46 @@
         Title="D-Day" Width="420" Height="460" MinWidth="300" MinHeight="220"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ResizeMode="NoResize"
-        FontFamily="Segoe UI, Malgun Gothic">
+        FontFamily="Noto Sans KR, Malgun Gothic, Segoe UI">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-        <!-- ===== 유리 디자인에 쓰는 색 모음. 여기 숫자만 바꾸면 전체 분위기가 바뀐다. ===== -->
+        <!-- ===== 디자인에 쓰는 색 모음. 글자는 짙은 먹색, 면은 흰 유리, 강조색은 한 가지(깊은 파랑)만 쓴다. =====
+             주요 색: 글자 #1F2937 / 보조 글자 #4B5563 / 강조 #2F6FB5 / 옅은 면 #0F1F2937 (먹색 6%) -->
 
-        <!-- 유리판 바탕: 거의 불투명한 중간 밝기의 푸른 회색. 뒤 배경이 거의 비치지 않는다.
-             색 앞의 두 글자가 불투명도다. 00(완전 투명) ~ FF(완전 불투명). EB는 약 92%.
-             더 비치게 하려면 낮추고(예: CC, B3), 아예 안 비치게 하려면 FF로 한다. -->
-        <LinearGradientBrush x:Key="GlassFill" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#EB5F7188" Offset="0"/>
-            <GradientStop Color="#E64B5B6E" Offset="1"/>
-        </LinearGradientBrush>
-
-        <!-- 유리 테두리: 왼쪽 위와 오른쪽 아래가 빛을 받은 것처럼 밝다. -->
+        <!-- 유리 테두리: 선이 아니라 거의 보이지 않는 가장자리 빛 -->
         <LinearGradientBrush x:Key="GlassRim" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#F2FFFFFF" Offset="0"/>
-            <GradientStop Color="#40FFFFFF" Offset="0.45"/>
-            <GradientStop Color="#99FFFFFF" Offset="1"/>
+            <GradientStop Color="#66FFFFFF" Offset="0"/>
+            <GradientStop Color="#14FFFFFF" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- 대표 카드 바탕: 유리판보다 조금 더 밝다. -->
+        <!-- 일정 카드 바탕: 흰 유리 -->
         <LinearGradientBrush x:Key="CardFill" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#4DFFFFFF" Offset="0"/>
-            <GradientStop Color="#38FFFFFF" Offset="1"/>
+            <GradientStop Color="#99FFFFFF" Offset="0"/>
+            <GradientStop Color="#73FFFFFF" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- 유리 위 글자: 흰색 + 옅은 그림자(밝은 바탕화면에서도 읽히게) -->
+        <!-- 글자: 그림자 없이 깔끔하게 -->
         <Style x:Key="GlassText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="5" ShadowDepth="1" Direction="270"
-                                      Color="Black" Opacity="0.35"/>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="Foreground" Value="#1F2937"/>
         </Style>
 
-        <!-- 제목 줄의 ＋, ✕ 버튼: 평소엔 투명, 마우스를 올리면 둥글게 밝아진다. -->
+        <!-- 제목 줄의 ✕ 같은 작은 버튼: 평소엔 글자만, 올리면 옅은 원 -->
         <Style x:Key="IconButton" TargetType="Button">
-            <Setter Property="Width" Value="24"/>
-            <Setter Property="Height" Value="24"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Width" Value="26"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Foreground" Value="#4B5563"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" CornerRadius="12" Background="Transparent">
+                        <Border x:Name="Bg" CornerRadius="13" Background="Transparent">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#40FFFFFF"/>
+                                <Setter TargetName="Bg" Property="Background" Value="#14000000"/>
+                                <Setter Property="Foreground" Value="#1F2937"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -65,22 +52,22 @@
             </Setter>
         </Style>
 
-        <!-- 상세 화면의 글자 입력 칸: 반투명 유리 칸, 글자를 치는 중에는 테두리가 밝아진다. -->
+        <!-- 글자 입력 칸: 테두리 없이 옅은 면만. 칠 때는 가는 파란 선이 생긴다. -->
         <Style x:Key="GlassBox" TargetType="TextBox">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="CaretBrush" Value="White"/>
-            <Setter Property="SelectionBrush" Value="#99FFFFFF"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#1F2937"/>
+            <Setter Property="CaretBrush" Value="#1F2937"/>
+            <Setter Property="SelectionBrush" Value="#662F6FB5"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="Bg" Background="#26FFFFFF" BorderBrush="#40FFFFFF"
-                                BorderThickness="1" CornerRadius="8" Padding="6,4">
+                        <Border x:Name="Bg" Background="Transparent" BorderBrush="#661F2937"
+                                BorderThickness="0,0,0,1" CornerRadius="0" Padding="2,7">
                             <ScrollViewer x:Name="PART_ContentHost"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bg" Property="BorderBrush" Value="#CCFFFFFF"/>
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="#CC2F6FB5"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -88,30 +75,75 @@
             </Setter>
         </Style>
 
-        <!-- 상세 화면의 항목 이름 (상금, 위치 ...) -->
-        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource GlassText}">
-            <Setter Property="Foreground" Value="#D9FFFFFF"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Margin" Value="2,10,0,3"/>
+        <!-- 날짜 고르는 칸: 입력칸과 같은 모양으로 맞춘다. -->
+        <Style x:Key="GlassDate" TargetType="DatePicker">
+            <Setter Property="Foreground" Value="#1F2937"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DatePicker">
+                        <Border x:Name="PART_Root" Background="Transparent" BorderBrush="#661F2937" BorderThickness="0,0,0,1" CornerRadius="0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0"
+                                                   Foreground="{TemplateBinding Foreground}"
+                                                   Background="Transparent" BorderThickness="0"
+                                                   Padding="8,6" VerticalContentAlignment="Center"
+                                                   HorizontalContentAlignment="Stretch">
+                                    <DatePickerTextBox.Template>
+                                        <ControlTemplate TargetType="DatePickerTextBox">
+                                            <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </DatePickerTextBox.Template>
+                                </DatePickerTextBox>
+                                <Button x:Name="PART_Button" Grid.Column="1" Width="30" Cursor="Hand"
+                                        Foreground="#4B5563" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                        Content="&#xE787;" Focusable="False">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="Transparent">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Popup x:Name="PART_Popup" Grid.Column="0" PlacementTarget="{Binding ElementName=PART_Root}"
+                                       Placement="Bottom" StaysOpen="False" AllowsTransparency="True"/>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
-        <!-- 글자가 있는 유리 버튼 (추가, 취소, 정리 ...) -->
+        <!-- 항목 이름 (상금, 위치 ...) -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource GlassText}">
+            <Setter Property="Foreground" Value="#374151"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="2,14,0,0"/>
+        </Style>
+
+        <!-- 버튼: 테두리 없이 옅은 면. 올리면 조금 진해진다. -->
         <Style x:Key="GlassButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#2F6FB5"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Padding" Value="14,6"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" CornerRadius="8" Background="#33FFFFFF"
-                                BorderBrush="#59FFFFFF" BorderThickness="1"
+                        <Border x:Name="Bg" CornerRadius="8" Background="Transparent"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#59FFFFFF"/>
+                                <Setter TargetName="Bg" Property="Background" Value="#0F2F6FB5"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bg" Property="Opacity" Value="0.45"/>
@@ -122,26 +154,25 @@
             </Setter>
         </Style>
 
-        <!-- 관심 분야 하나: 누르면 켜지고(밝게), 다시 누르면 꺼진다. -->
+        <!-- 관심 분야 하나, 어항 켜짐/꺼짐: 켜지면 먹색 알약에 흰 글자 -->
         <Style x:Key="Chip" TargetType="ToggleButton">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#374151"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Margin" Value="0,0,5,5"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Bg" CornerRadius="11" Background="#1AFFFFFF"
-                                BorderBrush="#40FFFFFF" BorderThickness="1" Padding="9,3">
+                        <Border x:Name="Bg" CornerRadius="0" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,1" Padding="3,3">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#33FFFFFF"/>
+                                <Setter Property="Foreground" Value="#1F2937"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#80FFFFFF"/>
-                                <Setter TargetName="Bg" Property="BorderBrush" Value="#F2FFFFFF"/>
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="#1F2937"/>
+                                <Setter Property="Foreground" Value="#1F2937"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -149,93 +180,58 @@
             </Setter>
         </Style>
 
-        <!-- 왼쪽 패널의 메뉴 아이콘: 선택된 것은 밝게 칠해진다. -->
+        <!-- 왼쪽 메뉴 아이콘: 평소엔 회색 글리프, 선택되면 흰 유리 알약에 먹색 -->
         <Style x:Key="RailTab" TargetType="RadioButton">
-            <!-- 같은 묶음 이름을 가진 것들 중 하나만 선택된다. -->
             <Setter Property="GroupName" Value="Rail"/>
-            <Setter Property="Width" Value="34"/>
-            <Setter Property="Height" Value="34"/>
+            <Setter Property="MinWidth" Value="36"/>
+            <Setter Property="Height" Value="36"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#4B5563"/>
             <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bg" CornerRadius="10" Background="Transparent">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="Bg" CornerRadius="12" Background="Transparent">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="36"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <!-- 펼쳤을 때만 보이는 이름. Tag에 글자를 적어 둔다. -->
+                                <TextBlock x:Name="Label" Grid.Column="1" Text="{TemplateBinding Tag}"
+                                           FontFamily="Noto Sans KR, Malgun Gothic, Segoe UI" FontSize="13"
+                                           Margin="0,0,18,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type Border}, AncestorLevel=2}}" Value="expanded">
+                                <Setter TargetName="Label" Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#26FFFFFF"/>
+                                <Setter Property="Foreground" Value="#1F2937"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#4DFFFFFF"/>
+                                <Setter Property="Foreground" Value="#1F2937"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-        </Style>
-    </Window.Resources>
+        </Style>    </Window.Resources>
 
     <!-- 바깥 여백 16: 그림자가 그려질 자리 -->
-    <Grid Margin="16">
+    <Grid>
 
-        <!-- 그림자만 담당하는 판 (유리판 뒤에 깔린다) -->
-        <Border CornerRadius="24" Background="#1F000000">
+        <!-- 유리판: 뒤의 바탕화면은 아크릴 효과가 흐리게 비추고, 여기서는 그 위에 얹는 옅은 흰 막만 그린다.
+             아크릴을 쓸 수 없는 컴퓨터에서는 코드가 이 막을 단색으로 바꿔 준다. -->
+        <Border x:Name="Shell" CornerRadius="26" BorderBrush="#99FFFFFF" BorderThickness="1" Padding="16,16,16,14" Margin="12"
+                Background="#E3FAFBFD">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="24" ShadowDepth="6" Direction="270"
-                                  Color="Black" Opacity="0.35"/>
+                <DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.22" Color="#FF1F2937"/>
             </Border.Effect>
-        </Border>
-
-        <!-- 유리판 -->
-        <Border CornerRadius="24"
-                BorderBrush="{StaticResource GlassRim}" BorderThickness="1.2" Padding="14">
-
-            <!-- 배경: 하늘색 계열의 색이 천천히 흘러 섞이는 그라데이션.
-                 색 앞의 두 글자 EB는 불투명도(약 92%)다. 색 값만 바꾸면 분위기를 바꿀 수 있다. -->
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#EB3E8FD0" Offset="0"/>
-                    <GradientStop Color="#EB4FB6E0" Offset="0.5"/>
-                    <GradientStop Color="#EB5A82D9" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.Background>
-
-            <!-- 위젯이 열리면 세 개의 색이 서로 자리를 바꾸듯 천천히 변한다. 15초에 한 바퀴를 돌고 계속 반복한다. -->
-            <Border.Triggers>
-                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                    <BeginStoryboard>
-                        <Storyboard RepeatBehavior="Forever">
-                            <ColorAnimationUsingKeyFrames Duration="0:0:15"
-                                Storyboard.TargetProperty="Background.(GradientBrush.GradientStops)[0].(GradientStop.Color)">
-                                <LinearColorKeyFrame KeyTime="0:0:0" Value="#EB3E8FD0"/>
-                                <LinearColorKeyFrame KeyTime="0:0:5" Value="#EB4FB6E0"/>
-                                <LinearColorKeyFrame KeyTime="0:0:10" Value="#EB5A82D9"/>
-                                <LinearColorKeyFrame KeyTime="0:0:15" Value="#EB3E8FD0"/>
-                            </ColorAnimationUsingKeyFrames>
-                            <ColorAnimationUsingKeyFrames Duration="0:0:15"
-                                Storyboard.TargetProperty="Background.(GradientBrush.GradientStops)[1].(GradientStop.Color)">
-                                <LinearColorKeyFrame KeyTime="0:0:0" Value="#EB4FB6E0"/>
-                                <LinearColorKeyFrame KeyTime="0:0:5" Value="#EB5A82D9"/>
-                                <LinearColorKeyFrame KeyTime="0:0:10" Value="#EB3FBAC8"/>
-                                <LinearColorKeyFrame KeyTime="0:0:15" Value="#EB4FB6E0"/>
-                            </ColorAnimationUsingKeyFrames>
-                            <ColorAnimationUsingKeyFrames Duration="0:0:15"
-                                Storyboard.TargetProperty="Background.(GradientBrush.GradientStops)[2].(GradientStop.Color)">
-                                <LinearColorKeyFrame KeyTime="0:0:0" Value="#EB5A82D9"/>
-                                <LinearColorKeyFrame KeyTime="0:0:5" Value="#EB3FBAC8"/>
-                                <LinearColorKeyFrame KeyTime="0:0:10" Value="#EB3E8FD0"/>
-                                <LinearColorKeyFrame KeyTime="0:0:15" Value="#EB5A82D9"/>
-                            </ColorAnimationUsingKeyFrames>
-                        </Storyboard>
-                    </BeginStoryboard>
-                </EventTrigger>
-            </Border.Triggers>
-
             <!-- 위젯의 빈 곳을 우클릭하면 나오는 메뉴 -->
             <Border.ContextMenu>
                 <ContextMenu>
@@ -253,16 +249,27 @@
             <!-- 어항: 일정마다 물고기가 헤엄친다. 맨 먼저 적어서 다른 화면들의 뒤에 깔린다. -->
             <local:FishTank x:Name="Tank" Grid.ColumnSpan="2" Panel.ZIndex="0"/>
 
+            <!-- 제목: 맨 왼쪽 위. 빈 곳을 잡고 끌면 위젯이 움직인다. -->
+            <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left"
+                        Height="30" Background="Transparent" Panel.ZIndex="3" Margin="2,0,0,0">
+                <Button x:Name="BackButton" Content="&#xE72B;" ToolTip="목록으로"
+                        Click="Back_Click" Style="{StaticResource IconButton}"
+                        Margin="0,0,6,0" Visibility="Collapsed"
+                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"/>
+                <TextBlock x:Name="HeaderText" Text="D-Day" Style="{StaticResource GlassText}"
+                           FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+
             <!-- 왼쪽 패널: 아이콘만 있는 세로 메뉴 (일정 목록 / 보관함 / 일정 추가) -->
-            <Border BorderBrush="#33FFFFFF" BorderThickness="0,0,1,0"
-                    Padding="0,0,10,0" Margin="0,0,12,0" Panel.ZIndex="1">
+            <Border x:Name="RailBorder" Tag="collapsed" BorderBrush="Transparent" BorderThickness="0,0,1,0"
+                    Padding="0,0,10,0" Margin="0,40,12,0" Panel.ZIndex="1">
                 <Grid>
                 <StackPanel>
-                    <RadioButton x:Name="ListTab" Content="&#xE787;" ToolTip="일정"
+                    <RadioButton x:Name="ListTab" Tag="일정" Content="&#xE787;" ToolTip="일정"
                                  Style="{StaticResource RailTab}" Click="Tab_Click"/>
                     <!-- 찾기: 지켜보기와 추천 공모전. 새 소식이 있으면 빨간 점이 켜진다. -->
                     <Grid>
-                        <RadioButton x:Name="SearchTab" Content="&#xE721;" ToolTip="찾기 (지켜보기 · 추천 공모전)"
+                        <RadioButton x:Name="SearchTab" Tag="찾기" Content="&#xE721;" ToolTip="찾기 (지켜보기 · 추천 공모전)"
                                      Style="{StaticResource RailTab}" Click="Tab_Click"/>
                         <Ellipse x:Name="WatchBadge" Width="8" Height="8" Fill="#FFFF6B6B"
                                  Stroke="White" StrokeThickness="1" IsHitTestVisible="False"
@@ -270,11 +277,11 @@
                                  Visibility="Collapsed"/>
                     </Grid>
                     <!-- 보관함: 지난 일정과, 졸업한 물고기들이 헤엄치는 어항 -->
-                    <RadioButton x:Name="ArchiveTab" Content="&#xE81C;" ToolTip="보관함"
+                    <RadioButton x:Name="ArchiveTab" Tag="보관함" Content="&#xE81C;" ToolTip="보관함"
                                  Style="{StaticResource RailTab}" Click="Tab_Click"/>
                 </StackPanel>
                 <!-- 설정: 메뉴의 맨 아래쪽에 따로 놓는다. -->
-                <RadioButton x:Name="SettingsTab" Content="&#xE713;" ToolTip="설정" VerticalAlignment="Bottom"
+                <RadioButton x:Name="SettingsTab" Tag="설정" Content="&#xE713;" ToolTip="설정" VerticalAlignment="Bottom"
                              Style="{StaticResource RailTab}" Click="Tab_Click"/>
                 </Grid>
             </Border>
@@ -288,19 +295,10 @@
                 </Grid.RowDefinitions>
 
                 <!-- 제목 줄: 여기를 잡고 끌면 위젯이 움직인다. -->
-                <Border Background="#1AFFFFFF" CornerRadius="12" Padding="12,5,6,5"
+                <Border Background="Transparent" CornerRadius="12" Padding="4,2,0,6"
                         Cursor="SizeAll"
                         MouseLeftButtonDown="Window_MouseLeftButtonDown">
                     <Grid>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,28,0">
-                            <!-- 상세 화면과 보관함에서만 보이는 뒤로 가기 버튼 -->
-                            <Button x:Name="BackButton" Content="&#xE72B;" ToolTip="목록으로"
-                                    Click="Back_Click" Style="{StaticResource IconButton}"
-                                    Margin="-6,0,4,0" Visibility="Collapsed"
-                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12"/>
-                            <TextBlock x:Name="HeaderText" Text="D-Day" Style="{StaticResource GlassText}"
-                                       FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        </StackPanel>
                         <Button Content="✕" Click="Close_Click" Style="{StaticResource IconButton}"
                                 HorizontalAlignment="Right"/>
                     </Grid>
@@ -316,18 +314,17 @@
 
                 <!-- 보여 줄 일정이 없을 때만 보이는 안내 -->
                 <TextBlock x:Name="EmptyText" Text="일정이 없습니다. 왼쪽의 ＋를 눌러 추가하세요."
-                           Style="{StaticResource GlassText}" Foreground="#E6FFFFFF" FontSize="12"
+                           Style="{StaticResource GlassText}" Foreground="#374151" FontSize="12"
                            HorizontalAlignment="Center" Margin="0,16,0,4" Visibility="Collapsed"/>
 
                 <ItemsControl x:Name="ScheduleList" Margin="0,12,0,0">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Margin="0,0,0,10">
+                            <StackPanel Margin="0">
 
                                 <!-- 대표 카드: 항상 보인다. 누르면 펼쳐지고, 다시 누르면 접힌다. -->
-                                <Border Background="{StaticResource CardFill}"
-                                        BorderBrush="{StaticResource GlassRim}" BorderThickness="1"
-                                        CornerRadius="14" Padding="14,10"
+                                <Border Background="Transparent" BorderBrush="#14000000" BorderThickness="0,0,0,1"
+                                        CornerRadius="0" Height="64" Padding="2,0"
                                         MouseLeftButtonDown="Card_MouseDown"
                                         MouseLeftButtonUp="Card_Click">
                                     <!-- 카드를 우클릭하면 나오는 메뉴 -->
@@ -339,13 +336,13 @@
                                             <MenuItem Header="삭제" Click="Delete_Click"/>
                                         </ContextMenu>
                                     </Border.ContextMenu>
-                                    <Grid>
+                                    <Grid VerticalAlignment="Center">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                                             <StackPanel.Style>
                                                 <Style TargetType="StackPanel">
                                                     <Style.Triggers>
@@ -367,12 +364,26 @@
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
-                                            <TextBlock Text="{Binding CurrentName}" Style="{StaticResource GlassText}"
-                                                       Foreground="#D9FFFFFF" FontSize="11"
-                                                       Margin="8,0,0,1" VerticalAlignment="Bottom"/>
+                                            <!-- 보조 줄: 날짜 이름이 있으면 그것을, 없으면 날짜를 보여 줘서 모든 줄의 높이를 맞춘다. -->
+                                            <Grid Margin="0,3,0,0">
+                                                <TextBlock Text="{Binding CurrentName}" Style="{StaticResource GlassText}"
+                                                           Foreground="#4B5563" FontSize="11" Visibility="Visible"/>
+                                                <TextBlock Text="{Binding CurrentDateText}" Foreground="#4B5563" FontSize="11">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource GlassText}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding CurrentName}" Value="">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Grid>
                                         </StackPanel>
 
-                                        <TextBlock Grid.Column="1" Text="{Binding DDayText}" FontSize="20" FontWeight="Bold"
+                                        <TextBlock Grid.Column="1" Text="{Binding DDayText}" FontSize="16" FontWeight="SemiBold"
                                                    HorizontalAlignment="Right" Margin="8,0,0,0">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource GlassText}">
@@ -386,25 +397,6 @@
                                         </TextBlock>
                                     </Grid>
                                 </Border>
-
-                                <!-- 접힌 상태에서만: 뒤에 겹친 카드 가장자리 -->
-                                <StackPanel>
-                                    <StackPanel.Style>
-                                        <Style TargetType="StackPanel">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsExpanded}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </StackPanel.Style>
-                                    <Border Height="6" Margin="14,1,14,0" CornerRadius="0,0,10,10"
-                                            Background="#33FFFFFF"
-                                            Visibility="{Binding HasStack, Converter={StaticResource BoolToVis}}"/>
-                                    <Border Height="5" Margin="28,1,28,0" CornerRadius="0,0,8,8"
-                                            Background="#1FFFFFFF"
-                                            Visibility="{Binding HasDeepStack, Converter={StaticResource BoolToVis}}"/>
-                                </StackPanel>
 
                                 <!-- 펼친 상태에서만: 날짜마다 카드 한 장 -->
                                 <ItemsControl ItemsSource="{Binding Dates}" Margin="0,6,0,0">
@@ -437,14 +429,13 @@
                                     </ItemsControl.Style>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="#1FFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1"
-                                                    CornerRadius="12" Padding="14,8" Margin="0,0,0,6">
+                                            <Border Background="Transparent" CornerRadius="0" Padding="12,8" Margin="0,0,0,4">
                                                 <Grid>
                                                     <TextBlock Text="{Binding Name}" Style="{StaticResource GlassText}"
-                                                               Foreground="#F2FFFFFF" FontSize="14"
+                                                               Foreground="#1F2937" FontSize="14"
                                                                VerticalAlignment="Center"/>
                                                     <TextBlock Text="{Binding DDayText}" Style="{StaticResource GlassText}"
-                                                               Foreground="#F2FFFFFF" FontSize="18" FontWeight="Bold"
+                                                               Foreground="#1F2937" FontSize="18" FontWeight="Bold"
                                                                HorizontalAlignment="Right"/>
                                                 </Grid>
                                             </Border>
@@ -460,14 +451,14 @@
 
                 <!-- ===== 설정 화면 ===== -->
                 <StackPanel x:Name="SettingsPanel" Visibility="Collapsed" Margin="0,10,0,0">
-                    <Border Background="#FF3472B8" BorderBrush="#33FFFFFF" BorderThickness="1"
-                            CornerRadius="12" Padding="14,10">
+                    <Border Background="Transparent" BorderBrush="#14000000" BorderThickness="0,0,0,1"
+                            CornerRadius="0" Padding="2,12">
                         <Grid>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="어항 (물고기)" Style="{StaticResource GlassText}"
                                            FontSize="13" FontWeight="SemiBold"/>
                                 <TextBlock Text="일정마다 배경에서 헤엄치는 물고기. 끄면 더 가벼워집니다."
-                                           Style="{StaticResource GlassText}" Foreground="#D9FFFFFF"
+                                           Style="{StaticResource GlassText}" Foreground="#4B5563"
                                            FontSize="11" TextWrapping="Wrap" Margin="0,2,56,0"/>
                             </StackPanel>
                             <ToggleButton x:Name="FishToggle" Content="켜짐" Style="{StaticResource Chip}"
@@ -480,13 +471,13 @@
                 <!-- ===== 보관함 화면: 날짜가 모두 지난 일정 ===== -->
                 <StackPanel x:Name="ArchivePanel" Visibility="Collapsed">
                     <TextBlock x:Name="ArchiveEmptyText" Text="지난 일정이 없습니다."
-                               Style="{StaticResource GlassText}" Foreground="#E6FFFFFF" FontSize="12"
+                               Style="{StaticResource GlassText}" Foreground="#374151" FontSize="12"
                                HorizontalAlignment="Center" Margin="0,16,0,4" Visibility="Collapsed"/>
                     <ItemsControl x:Name="ArchiveList" Margin="0,12,0,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#1FFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1"
-                                        CornerRadius="14" Padding="14,8,8,8" Margin="0,0,0,8">
+                                <Border Background="Transparent" BorderBrush="#14000000" BorderThickness="0,0,0,1"
+                                        CornerRadius="0" Padding="2,10,2,10" Margin="0">
                                     <!-- 지난 일정 카드를 우클릭해도 삭제할 수 있다. -->
                                     <Border.ContextMenu>
                                         <ContextMenu>
@@ -504,10 +495,10 @@
                                                        FontSize="14" FontWeight="SemiBold"
                                                        TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding CurrentDateText}" Style="{StaticResource GlassText}"
-                                                       Foreground="#D9FFFFFF" FontSize="11"/>
+                                                       Foreground="#4B5563" FontSize="11"/>
                                         </StackPanel>
                                         <TextBlock Grid.Column="1" Text="{Binding DDayText}"
-                                                   Style="{StaticResource GlassText}" Foreground="#E6FFFFFF"
+                                                   Style="{StaticResource GlassText}" Foreground="#374151"
                                                    FontSize="16" FontWeight="Bold"
                                                    VerticalAlignment="Center" Margin="10,0,6,0"/>
                                         <Button Grid.Column="2" Content="&#xE74D;" ToolTip="완전히 삭제"
@@ -526,23 +517,24 @@
 
                     <!-- 이 일정의 물고기를 AI가 새로 그리게 한다. -->
                     <Button x:Name="FishButton" Content="물고기 다시 만들기" Click="Fish_Click"
-                            Style="{StaticResource GlassButton}" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                            Style="{StaticResource GlassButton}" HorizontalAlignment="Left" Margin="0,0,0,4"
+                            Padding="10,4" FontSize="11"/>
 
                     <!-- 이 일정의 날짜들 -->
                     <ItemsControl ItemsSource="{Binding Dates}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#1FFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1"
-                                        CornerRadius="10" Padding="12,6" Margin="0,0,0,5">
+                                <Border Background="Transparent" BorderBrush="#14000000" BorderThickness="0,0,0,1"
+                                        CornerRadius="0" Padding="2,10">
                                     <Grid>
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Name}" Style="{StaticResource GlassText}"
-                                                       FontSize="13"/>
+                                                       FontSize="14" FontWeight="SemiBold"/>
                                             <TextBlock Text="{Binding DateText}" Style="{StaticResource GlassText}"
-                                                       Foreground="#D9FFFFFF" FontSize="11"/>
+                                                       Foreground="#4B5563" FontSize="11"/>
                                         </StackPanel>
                                         <TextBlock Text="{Binding DDayText}" Style="{StaticResource GlassText}"
-                                                   FontSize="16" FontWeight="Bold"
+                                                   FontSize="15" FontWeight="SemiBold"
                                                    HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </Grid>
                                 </Border>
@@ -643,12 +635,12 @@
                     <TextBlock Text="날짜" Style="{StaticResource FieldLabel}"/>
 
                     <!-- 날짜가 하나일 때: 날짜 칸만 보인다. -->
-                    <DatePicker x:Name="EditSingleDate"/>
+                    <DatePicker x:Name="EditSingleDate" Style="{StaticResource GlassDate}"/>
 
                     <!-- 날짜가 둘 이상일 때: 줄마다 이름 칸, 날짜 칸, 줄 삭제 버튼 -->
                     <StackPanel x:Name="EditMultiPanel" Visibility="Collapsed">
                         <TextBlock Text="날짜마다 이름을 적어 주세요. (예: 접수 마감, 본선)"
-                                   Style="{StaticResource GlassText}" Foreground="#D9FFFFFF"
+                                   Style="{StaticResource GlassText}" Foreground="#4B5563"
                                    FontSize="11" Margin="2,0,0,6"/>
                         <ItemsControl x:Name="EditDateRows">
                             <ItemsControl.ItemTemplate>
@@ -661,7 +653,7 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
                                                  Style="{StaticResource GlassBox}"/>
-                                        <DatePicker Grid.Column="1" SelectedDate="{Binding Date}"
+                                        <DatePicker Grid.Column="1" Style="{StaticResource GlassDate}" SelectedDate="{Binding Date}"
                                                     Margin="6,0,0,0"/>
                                         <Button Grid.Column="2" Content="✕" ToolTip="이 날짜 삭제"
                                                 Click="EditRemoveDate_Click" Style="{StaticResource IconButton}"
@@ -678,7 +670,7 @@
 
                     <!-- 입력이 빠졌을 때 보이는 안내 -->
                     <TextBlock x:Name="EditError" Style="{StaticResource GlassText}"
-                               Foreground="#FFFFD6D6" FontSize="12" FontWeight="SemiBold"
+                               Foreground="#C0392B" FontSize="12" FontWeight="SemiBold"
                                TextWrapping="Wrap" Margin="2,10,0,0" Visibility="Collapsed"/>
 
                     <Grid Margin="0,14,0,0">
@@ -695,7 +687,7 @@
 
                 <!-- ===== 찾기 화면: 위는 지켜보기, 아래는 추천 공모전 ===== -->
                 <StackPanel x:Name="SearchPanel" Visibility="Collapsed" Margin="0,4,0,0">
-                    <TextBlock Text="지켜볼 사이트 주소나 키워드" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Text="지켜보기 (주소 · 키워드)" Style="{StaticResource FieldLabel}"/>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -706,11 +698,8 @@
                         <Button Grid.Column="1" Content="등록" Click="WatchAdd_Click"
                                 Style="{StaticResource GlassButton}" Margin="6,0,0,0"/>
                     </Grid>
-                    <TextBlock Text="주소는 그 페이지가 바뀌면, 키워드는 새 공모전이 올라오면 알려 줍니다. 하루에 한 번 확인합니다."
-                               Style="{StaticResource GlassText}" Foreground="#D9FFFFFF" FontSize="11"
-                               TextWrapping="Wrap" Margin="2,6,0,0"/>
 
-                    <Grid Margin="0,14,0,6">
+                    <Grid x:Name="WatchHeader" Margin="0,14,0,6" Visibility="Collapsed">
                         <TextBlock Text="지켜보는 중" Style="{StaticResource GlassText}"
                                    FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,0,0"/>
                         <Button x:Name="WatchCheckButton" Content="지금 확인" Click="WatchCheckNow_Click"
@@ -718,13 +707,13 @@
                                 HorizontalAlignment="Right"/>
                     </Grid>
 
-                    <TextBlock x:Name="WatchStatus" Style="{StaticResource GlassText}" Foreground="#E6FFFFFF"
+                    <TextBlock x:Name="WatchStatus" Style="{StaticResource GlassText}" Foreground="#374151"
                                FontSize="11" TextWrapping="Wrap" Margin="2,0,0,8" Visibility="Collapsed"/>
 
                     <ItemsControl x:Name="WatchList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#FF3472B8" BorderBrush="#33FFFFFF" BorderThickness="1"
+                                <Border Background="Transparent" BorderBrush="#14000000" BorderThickness="0,0,0,1"
                                         CornerRadius="12" Padding="12,8,6,8" Margin="0,0,0,8">
                                     <StackPanel>
                                         <Grid>
@@ -737,7 +726,7 @@
                                                            FontSize="13" FontWeight="SemiBold"
                                                            TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding StatusText}" Style="{StaticResource GlassText}"
-                                                           Foreground="#D9FFFFFF" FontSize="11" TextWrapping="Wrap"/>
+                                                           Foreground="#4B5563" FontSize="11" TextWrapping="Wrap"/>
                                             </StackPanel>
                                             <Button Grid.Column="1" Content="&#xE74D;" ToolTip="그만 지켜보기"
                                                     Click="WatchRemove_Click" Style="{StaticResource IconButton}"
@@ -746,7 +735,7 @@
                                         </Grid>
 
                                         <!-- 새 소식이 있을 때만 보이는 부분 -->
-                                        <Border Background="#40FFFFFF" CornerRadius="8" Padding="8,6" Margin="0,8,6,0"
+                                        <Border Background="Transparent" CornerRadius="0" Padding="2,6" Margin="0,8,6,0"
                                                 Visibility="{Binding HasNews, Converter={StaticResource BoolToVis}}">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding NewsText}" Style="{StaticResource GlassText}"
@@ -770,10 +759,6 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <TextBlock x:Name="WatchEmptyText" Text="아직 지켜보는 것이 없습니다."
-                               Style="{StaticResource GlassText}" Foreground="#E6FFFFFF" FontSize="12"
-                               HorizontalAlignment="Center" Margin="0,8,0,4"/>
-
                     <Grid Margin="0,14,0,6">
                         <TextBlock Text="추천 공모전" Style="{StaticResource GlassText}"
                                    FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,0,0"/>
@@ -788,11 +773,11 @@
                     </Grid>
 
                     <!-- 관심 분야 고르기: 처음 쓸 때 먼저 보이고, 그 뒤로는 "관심 분야" 버튼으로 연다. -->
-                    <Border x:Name="CategoryPanel" Background="#FF3472B8" BorderBrush="#33FFFFFF"
+                    <Border x:Name="CategoryPanel" Background="Transparent" BorderBrush="Transparent"
                             BorderThickness="1" CornerRadius="12" Padding="10,8,10,10" Margin="0,0,0,10"
                             Visibility="Collapsed">
                         <StackPanel>
-                            <TextBlock Text="관심 있는 분야를 골라 주세요. 고른 분야의 공모전을 먼저 추천합니다."
+                            <TextBlock Text="관심 분야"
                                        Style="{StaticResource GlassText}" FontSize="11" TextWrapping="Wrap"
                                        Margin="0,0,0,8"/>
                             <ItemsControl x:Name="CategoryList">
@@ -819,7 +804,7 @@
                         </StackPanel>
                     </Border>
 
-                    <TextBlock x:Name="RecStatus" Style="{StaticResource GlassText}" Foreground="#E6FFFFFF"
+                    <TextBlock x:Name="RecStatus" Style="{StaticResource GlassText}" Foreground="#374151"
                                FontSize="11" TextWrapping="Wrap" Margin="2,0,0,8" Visibility="Collapsed"/>
 
                     <!-- 추천 카드: 한 줄에 3장씩 놓는다. -->
@@ -832,7 +817,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <!-- 잡지 표지처럼: 포스터가 카드를 가득 채우고, 아래쪽 어두운 띠 위에 제목이 얹힌다. 추가 버튼은 오른쪽 위. -->
-                                <Border Background="#FF3472B8" CornerRadius="12" Width="124" Height="205" Margin="3,0,3,6"
+                                <Border Background="#FFBFD9EF" CornerRadius="12" Width="124" Height="205" Margin="3,0,3,6"
                                         ToolTip="{Binding TipText}">
                                     <Grid>
                                         <!-- 포스터: 카드 크기에 맞춰 채우고 넘치는 부분은 아래쪽을 자른다. 누르면 사이트가 열린다. -->
@@ -898,11 +883,11 @@
                         HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,6"
                         Width="44" Height="44" Cursor="Hand"
                         FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                        Foreground="#FF2A66AC" Content="&#xE710;">
+                        Foreground="White" Content="&#xE710;">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Grid>
-                                <Ellipse x:Name="Disc" Fill="#F2FFFFFF" Stroke="#66FFFFFF" StrokeThickness="1">
+                                <Ellipse x:Name="Disc" Fill="#FF1F2937">
                                     <Ellipse.Effect>
                                         <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.3"/>
                                     </Ellipse.Effect>
@@ -911,10 +896,10 @@
                             </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Disc" Property="Fill" Value="White"/>
+                                    <Setter TargetName="Disc" Property="Fill" Value="#FF374151"/>
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Disc" Property="Fill" Value="#FFE0ECFA"/>
+                                    <Setter TargetName="Disc" Property="Fill" Value="#FF111827"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -932,7 +917,7 @@
                 <ControlTemplate TargetType="Thumb">
                     <Grid Background="Transparent">
                         <!-- 손잡이 그림: 비스듬한 선 두 줄 -->
-                        <Path Data="M 12,3 L 3,12 M 12,8 L 8,12" Stroke="#B3FFFFFF"
+                        <Path Data="M 12,3 L 3,12 M 12,8 L 8,12" Stroke="#59000000"
                               StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                     </Grid>
                 </ControlTemplate>
